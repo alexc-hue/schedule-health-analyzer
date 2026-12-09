@@ -4,6 +4,21 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers
 follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.3] - 2026-12-10
+
+Documentation release: comments and docstrings only. The code's behaviour and every output are
+unchanged.
+
+### Changed
+
+- Docstrings for `run_cpm` (link type, date convention, errors) and `schedule_health_score`
+  (components, and that the weights are assumptions).
+- The erosion threshold comment now says "at or beyond", which is what the code does.
+- Corrected a test docstring that described the opposite activity changing.
+- `apply_chrome()`'s docstring no longer says it sets gridlines, and the `chart_style.py` header no
+  longer gives an out-of-date repo count. The chart core test pins the new fingerprint.
+- Tidied punctuation in comments and docstrings.
+
 ## [1.2.2] - 2026-11-23
 
 Bug-fix release. Every number on the sample data is unchanged. The one visible difference: rows tied
@@ -85,6 +100,7 @@ Checks and tests only. The tool's output is unchanged.
 
 First tagged release, marking the state of the repo before this changelog started. Baseline vs. current schedule through a CPM forward/backward pass, float erosion, and a three-part Schedule Health Score, with charts and a markdown report. Includes the fixes from code review, a pytest suite and CI.
 
+[1.2.3]: https://github.com/alexc-hue/schedule-health-analyzer/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/alexc-hue/schedule-health-analyzer/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/alexc-hue/schedule-health-analyzer/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/alexc-hue/schedule-health-analyzer/compare/v1.1.0...v1.2.0

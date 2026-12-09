@@ -13,12 +13,11 @@ from src.metrics import compare_schedules, schedule_health_score
 
 
 def _activities():
-    """A: no predecessor, unchanged (4d baseline and current).
-    B: pred A, unchanged duration (6d) -- but slips relative to the critical
-       path once C balloons, so its float erodes from 2 to 0 (becomes critical).
-    C: pred A, baseline 8d -> current 8d (unchanged) but stops being the sole
-       critical driver once B's own float erodes to 0 too; C instead gains
-       slack (float goes from 0 to 2) as B takes over as the tighter path.
+    """A: no predecessor, 4d in both schedules.
+    B: pred A, 6d baseline and 10d current. It has 2 days of float in the
+       baseline and becomes critical.
+    C: pred A, 8d in both. It is the critical path in the baseline and gains
+       2 days of float once B overtakes it.
     """
     return pd.DataFrame({
         "activity_id": ["A", "B", "C"],
@@ -47,7 +46,7 @@ def test_compare_schedules_float_and_criticality():
     # B's own duration grew from 6d to 10d: it becomes the new critical driver.
     assert by_id.loc["B", "baseline_float"] == 2
     assert by_id.loc["B", "current_float"] == 0
-    assert by_id.loc["B", "float_erosion"] == 2  # lost float -- real erosion
+    assert by_id.loc["B", "float_erosion"] == 2  # lost float: real erosion
     assert by_id.loc["B", "is_critical"]
     assert not by_id.loc["B", "is_near_critical"]  # excluded once already critical
 

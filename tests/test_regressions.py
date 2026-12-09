@@ -1,13 +1,8 @@
 """Regression tests for bugs fixed in commit cb6b6f9 ("Fix double-counting,
-crash, and score-cap bugs from code review").
+crash, and score-cap bugs from code review"). Each one fails with its fix
+reverted.
 
-That commit's message says each fix was checked with a throwaway script that
-was then discarded. These tests are that script, kept, so the same bugs
-can't come back unnoticed. Each one was confirmed to fail with its fix
-reverted before being committed.
-
-The section marked 1.2.2 at the end covers that release's fixes, each also
-written to fail before its fix went in.
+The section marked 1.2.2 at the end covers that release's fixes.
 """
 
 from __future__ import annotations
