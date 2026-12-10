@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers
 follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.4] - 2026-12-10
+
+Documentation release: README only. No code or output changed.
+
+### Changed
+
+- Limitations now says the critical/near-critical share counts finished activities too (five of the
+  11 critical activities in the sample data are complete), so that score component describes the
+  whole network, not only the remaining work.
+
 ## [1.2.3] - 2026-12-10
 
 Documentation release: comments and docstrings only. The code's behaviour and every output are
@@ -100,6 +110,7 @@ Checks and tests only. The tool's output is unchanged.
 
 First tagged release, marking the state of the repo before this changelog started. Baseline vs. current schedule through a CPM forward/backward pass, float erosion, and a three-part Schedule Health Score, with charts and a markdown report. Includes the fixes from code review, a pytest suite and CI.
 
+[1.2.4]: https://github.com/alexc-hue/schedule-health-analyzer/compare/v1.2.3...v1.2.4
 [1.2.3]: https://github.com/alexc-hue/schedule-health-analyzer/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/alexc-hue/schedule-health-analyzer/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/alexc-hue/schedule-health-analyzer/compare/v1.2.0...v1.2.1

@@ -115,6 +115,13 @@ path, gained).
   unusually long activities). The score only covers slip, float erosion,
   and critical-path concentration, deliberately, to keep every component
   explainable in one sentence.
+- The critical/near-critical share counts every activity in the network,
+  finished ones included. Activities that finished early in the project
+  still sit on the CPM critical path, so on the sample data five of the 11
+  critical activities are already complete. A status-date version would
+  count remaining work only. The score doesn't make that split, so read
+  that component as describing the whole network, not only the work still
+  left.
 - Meant to sit alongside a client's scheduling tool of record (Primavera P6,
   MS Project), reading the baseline and current dates it already maintains,
   not replacing it. The tool also doesn't decide what to do about a
