@@ -1,6 +1,6 @@
 # Schedule Health Report
 
-**Schedule Health Score: 31.5 / 100**
+**Schedule Health Score: 31.5 / 100** (83.9 with every activity on plan)
 
 | Component | Score |
 |---|---|

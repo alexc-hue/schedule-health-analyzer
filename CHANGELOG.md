@@ -4,6 +4,35 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers
 follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-23
+
+No figure changed on the sample data. The report now prints one more, the score with every activity on
+plan.
+
+### Added
+
+- The health score is printed with the score the same network gets when every activity is on plan (83.9
+  for the sample, against 31.5 now). No network reaches 100, because there is always a critical path.
+
+### Fixed
+
+- Activity IDs that are plain numbers, as in MS Project, stopped the run with "Unknown predecessor id".
+  IDs are now read as text, and spaces around them are ignored.
+- The legend on the baseline vs current chart covered the current bars of the last two activities. It
+  now sits beside the plot.
+- `assets/report.md` is written with the same line endings on every system, so running the tool on
+  Windows no longer changes the file.
+- The README said the tool reads the dates in a scheduling tool. It reads durations and links from a CSV
+  and works out the dates.
+- The README said the third part of the score shows how concentrated the critical path has become. It
+  also depends on the shape of the network.
+
+### Changed
+
+- Limitations now says that float is measured to the current forecast finish, so an activity that causes
+  the delay can show no erosion, and that links are finish-to-start only, with no lags or date
+  constraints.
+
 ## [1.2.5] - 2026-12-22
 
 Documentation release: README only. No code or output changed.

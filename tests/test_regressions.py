@@ -2,7 +2,7 @@
 crash, and score-cap bugs from code review"). Each one fails with its fix
 reverted.
 
-The section marked 1.2.2 at the end covers that release's fixes.
+The sections marked 1.2.2 and 1.3.0 at the end cover those releases' fixes.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import pytest
 import analyzer
 from analyzer import status_tag
 from src.cpm import run_cpm
-from src.metrics import compare_schedules, schedule_health_score
+from src.metrics import compare_schedules, load_activities, schedule_health_score
 
 START = pd.Timestamp("2026-01-01")
 
@@ -140,3 +140,72 @@ def test_float_erosion_chart_draws_one_bar_per_activity_with_duplicate_names(mon
     real_close(figures[0])
     assert len(bar_positions) == 3
     assert tick_labels.count("Cable pull") == 2
+
+
+# --- 1.3.0 -------------------------------------------------------------------
+
+HEADER = ("activity_id,activity_name,phase,predecessors,baseline_duration_days,"
+          "current_duration_days,status,percent_complete\n")
+
+
+@pytest.mark.parametrize("rows, expected", [
+    # Several predecessors on one row: the column is text, the IDs were numbers.
+    ("10,A,P,,4,4,Complete,100\n20,B,P,10,6,6,Not Started,0\n30,C,P,10;20,5,5,Not Started,0\n",
+     [("10", []), ("20", ["10"]), ("30", ["10", "20"])]),
+    # One predecessor each: with the blank first row, 10 used to come back as "10.0".
+    ("10,A,P,,4,4,Complete,100\n20,B,P,10,6,6,Not Started,0\n", [("10", []), ("20", ["10"])]),
+    # Spaces were stripped from predecessors but not from the IDs they point to.
+    ("A1 ,A,P,,4,4,Complete,100\nA2,B,P,A1,6,6,Not Started,0\n", [("A1", []), ("A2", ["A1"])]),
+])
+def test_numeric_and_padded_ids_load_and_schedule(tmp_path, rows, expected):
+    path = tmp_path / "activities.csv"
+    path.write_text(HEADER + rows, encoding="utf-8")
+    activities = load_activities(str(path))
+    assert list(zip(activities["activity_id"], activities["predecessors"])) == expected
+    assert run_cpm(activities, "current_duration_days", START).project_finish > START
+
+
+def test_on_plan_score_is_the_score_with_no_delay():
+    """A and B in sequence are both critical, so even on plan they score 75.
+    B then overruns by 10 days: that costs 15 of the 75."""
+    activities = _activities(current_duration_days=[4, 16])
+    baseline = run_cpm(activities, "baseline_duration_days", START)
+    current = run_cpm(activities, "current_duration_days", START)
+    comparison = compare_schedules(activities, baseline, current)
+    score = schedule_health_score(comparison, baseline.project_finish, current.project_finish)
+    assert analyzer.on_plan_score(activities, baseline) == pytest.approx(75.0)
+    assert score["total_score"] == pytest.approx(60.0)
+
+
+def _run_sample(monkeypatch, tmp_path):
+    monkeypatch.setattr(analyzer, "ASSETS_DIR", str(tmp_path))
+    analyzer.main()
+
+
+def test_both_reports_print_the_on_plan_score(monkeypatch, tmp_path, capsys):
+    _run_sample(monkeypatch, tmp_path)
+    note = "(83.9 with every activity on plan)"
+    assert note in capsys.readouterr().out
+    assert note in (tmp_path / "report.md").read_text(encoding="utf-8")
+
+
+def test_report_md_has_the_same_line_endings_on_every_system(monkeypatch, tmp_path):
+    _run_sample(monkeypatch, tmp_path)
+    assert b"\r" not in (tmp_path / "report.md").read_bytes()
+
+
+def test_gantt_legend_does_not_cover_the_bars(monkeypatch, tmp_path):
+    """It sat on the current bars of the last two activities, which show the slip."""
+    figures = []
+    real_close = plt.close
+    monkeypatch.setattr(plt, "close", figures.append)
+    _run_sample(monkeypatch, tmp_path)
+    monkeypatch.undo()
+    fig = figures[0]
+    ax = fig.axes[0]
+    renderer = fig.canvas.get_renderer()
+    legend = ax.get_legend().get_window_extent(renderer)
+    assert not legend.overlaps(ax.get_window_extent(renderer))
+    assert fig.bbox.contains(legend.x1, legend.y1)  # and it isn't cut off
+    for figure in figures:
+        real_close(figure)

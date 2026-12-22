@@ -61,11 +61,11 @@ def top_erosion_rows(comparison, n: int = 6):
     return comparison.sort_values("float_erosion", ascending=False, kind="stable").head(n)
 
 
-def print_report(comparison, score, baseline_finish, current_finish) -> None:
+def print_report(comparison, score, on_plan, baseline_finish, current_finish) -> None:
     print("=" * 64)
     print("SCHEDULE HEALTH REPORT")
     print("=" * 64)
-    print(f"Schedule Health Score: {score['total_score']} / 100")
+    print(f"Schedule Health Score: {score['total_score']} / 100  ({on_plan} with every activity on plan)")
     print(f"  - Slip component:          {score['schedule_score']} / 50")
     print(f"  - Float erosion component: {score['erosion_score']} / 25")
     print(f"  - Critical concentration:  {score['concentration_score']} / 25")
@@ -97,11 +97,11 @@ def print_report(comparison, score, baseline_finish, current_finish) -> None:
               f"current_float={row['current_float']:+3d}d  [{criticality_tag(row)}]")
 
 
-def write_report_markdown(comparison, score, baseline_finish, current_finish) -> None:
+def write_report_markdown(comparison, score, on_plan, baseline_finish, current_finish) -> None:
     lines = [
         "# Schedule Health Report",
         "",
-        f"**Schedule Health Score: {score['total_score']} / 100**",
+        f"**Schedule Health Score: {score['total_score']} / 100** ({on_plan} with every activity on plan)",
         "",
         "| Component | Score |",
         "|---|---|",
@@ -138,7 +138,7 @@ def write_report_markdown(comparison, score, baseline_finish, current_finish) ->
         )
     lines.append("")
 
-    with open(os.path.join(ASSETS_DIR, "report.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(ASSETS_DIR, "report.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
 
 
@@ -182,7 +182,9 @@ def chart_baseline_vs_current(comparison) -> None:
     ax.set_title(title)
     handles = [plt.Rectangle((0, 0), 1, 1, color=chart_style.BASELINE, label="Baseline")]
     handles += [plt.Rectangle((0, 0), 1, 1, color=c, label=k) for k, c in colors.items()]
-    ax.legend(handles=handles, loc="lower right", fontsize=8)
+    # Beside the plot: inside it, the legend hid the last current bars, which
+    # are where the slip shows.
+    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=8)
     ax.grid(color=chart_style.GRID, linewidth=0.6, axis="x")
     chart_style.apply_chrome(fig, ax)
     fig.autofmt_xdate()
@@ -228,6 +230,16 @@ def chart_float_erosion(comparison) -> None:
     plt.close(fig)
 
 
+def on_plan_score(activities, baseline) -> float:
+    """The health score if every activity had kept its baseline duration.
+
+    It is below 100 for any network: there is always a critical path, and the
+    concentration component counts it. Without this figure beside it, a score
+    can look like delay when part of it is the shape of the network."""
+    comparison = metrics.compare_schedules(activities, baseline, baseline)
+    return metrics.schedule_health_score(comparison, baseline.project_finish, baseline.project_finish)["total_score"]
+
+
 def main() -> None:
     os.makedirs(ASSETS_DIR, exist_ok=True)
 
@@ -235,11 +247,12 @@ def main() -> None:
     baseline, current = metrics.run_baseline_and_current(activities, PROJECT_START)
     comparison = metrics.compare_schedules(activities, baseline, current)
     score = metrics.schedule_health_score(comparison, baseline.project_finish, current.project_finish)
+    on_plan = on_plan_score(activities, baseline)
 
-    print_report(comparison, score, baseline.project_finish, current.project_finish)
+    print_report(comparison, score, on_plan, baseline.project_finish, current.project_finish)
     chart_baseline_vs_current(comparison)
     chart_float_erosion(comparison)
-    write_report_markdown(comparison, score, baseline.project_finish, current.project_finish)
+    write_report_markdown(comparison, score, on_plan, baseline.project_finish, current.project_finish)
 
     print()
     print("-" * 64)

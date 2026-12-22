@@ -46,8 +46,12 @@ where the buffer went.
   detection), just the slip/erosion/concentration slice of it.
 - Roll that into one Schedule Health Score: 50 points for how much the
   finish date has slipped, 25 for how much of the network has lost
-  meaningful float, 25 for how concentrated the critical path has become.
-  Each component is a simple, stated formula, not a black box.
+  meaningful float, 25 for how few activities are critical or near-critical.
+  Each component is a simple, stated formula, not a black box. The last one
+  depends on the shape of the network as well as on delay: there is always a
+  critical path, so no project scores 100. The report prints the score with
+  every activity on plan (83.9 for the sample) beside the current one, and
+  that is the figure to compare against.
 
 The sample data is a fictional 14-activity infrastructure project (process
 design through commissioning) where a long-lead procurement delay and a
@@ -67,7 +71,7 @@ the CPM forward/backward pass is implemented directly (see `src/cpm.py`).
 ```
 SCHEDULE HEALTH REPORT
 ================================================================
-Schedule Health Score: 31.5 / 100
+Schedule Health Score: 31.5 / 100  (83.9 with every activity on plan)
   - Slip component:          6.5 / 50
   - Float erosion component: 19.6 / 25
   - Critical concentration:  5.4 / 25
@@ -121,11 +125,22 @@ path, gained).
   count remaining work only. The score doesn't make that split, so read
   that component as describing the whole network, not only the work still
   left.
+- Float is measured to the current forecast finish, so critical activities
+  always show 0 and float never goes negative. An activity that causes the
+  delay can show no erosion at all: Long-Lead Equipment Procurement overran
+  by 25 days here and lost none. A project can be weeks late and still score
+  a full 25 for erosion, and only the slip component shows the delay. A P6
+  schedule with an imposed finish date would show negative float instead.
+  This tool has no imposed date.
+- Links are finish-to-start only, with no lags, leads or date constraints. A
+  predecessor written the MS Project way, such as `10FS+2 days`, stops the
+  run with an error.
 - Meant to sit alongside a client's scheduling tool of record (Primavera P6,
-  MS Project), reading the baseline and current dates it already maintains,
-  not replacing it. The tool also doesn't decide what to do about a
-  near-critical activity, flagging it and leaving the response to the
-  planner or PM stays deliberate.
+  MS Project), not replace it. It doesn't open that tool's files or read its
+  dates. It reads a CSV of activities, links and durations that you prepare
+  from it, and works out the dates itself. It also doesn't decide what to do
+  about a near-critical activity, flagging it and leaving the response to
+  the planner or PM stays deliberate.
 - Size-tested with `benchmarks/size_test.py` on a 2018 laptop (Intel
   i7-8750H, Python 3.14), single runs, so treat the numbers as a guide: a
   generated schedule of 1,000 activities runs end to end in about 2 seconds,
@@ -155,9 +170,10 @@ python analyzer.py
 Swap in your own `data/activities.csv` (same columns: `activity_id`,
 `activity_name`, `phase`, `predecessors` as semicolon-separated ids,
 `baseline_duration_days`, `current_duration_days`, `status`,
-`percent_complete`) to point it at a real schedule. The `PROJECT_START`
-constant near the top of `analyzer.py` is this fictional schedule's own
-assumption too, not read from the CSV, so update it by hand as well.
+`percent_complete`) to point it at a real schedule. IDs can be text or plain
+numbers. The `PROJECT_START` constant near the top of `analyzer.py` is this
+fictional schedule's own assumption too, not read from the CSV, so update it
+by hand as well.
 
 To see how it copes with bigger generated schedules, run `python
 benchmarks/size_test.py`. It prints run time and peak memory at each size.
