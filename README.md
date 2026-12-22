@@ -15,10 +15,9 @@ The project-controls toolkit is six tools:
 [risk-trend-tracker](https://github.com/alexc-hue/risk-trend-tracker),
 [project-controls-reporting-engine](https://github.com/alexc-hue/project-controls-reporting-engine),
 [recovery-scenario-planner](https://github.com/alexc-hue/recovery-scenario-planner).
-Two separate practice models apply the same methods to data center
+A separate practice model applies the same methods to data center
 delivery, on synthetic data:
-[commissioning-readiness-gate](https://github.com/alexc-hue/commissioning-readiness-gate),
-[facility-status-digital-twin](https://github.com/alexc-hue/facility-status-digital-twin).
+[commissioning-readiness-gate](https://github.com/alexc-hue/commissioning-readiness-gate).
 
 ![Baseline vs current](assets/baseline_vs_current.png)
 
